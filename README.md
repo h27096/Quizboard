@@ -36,3 +36,7 @@ The phone system requires the SQL migration before it can work.
 - Configure the Mac's external monitor or AirPlay TV as an extended display (not a mirrored desktop) and drag the QuizBoard audience window onto it. Fullscreen the audience window with its ⛶ button or F.
 - Leave the original QuizBoard window on the MacBook as the host console. The audience sees the board, current clue, buzzer winner, player scores, join room, and results, but never the answer or host controls.
 - The host-only answer appears as soon as a clue opens when the audience window is open. Host and audience windows synchronize directly in the same browser, so no additional Supabase SQL is required.
+
+## v0.4 — Disney collection
+
+Ten unofficial ready-to-play Disney trivia sets, each with six categories, 30 original clue-and-answer pairs and one final challenge. Templates support both local and phone-based play, the separate audience display, JSON export, and customization. Choose **Disney sets** from the homepage. Customizing saves a separate editable copy rather than changing the built-in set.
