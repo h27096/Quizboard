@@ -64,6 +64,8 @@ function renderClue(){
 function arm(){if(!active)return;clearInterval(clueTimer);active.phase='open';active.winner=null;active.seconds=20;renderClue();clueTimer=setInterval(()=>{if(!active||active.phase!=='open'){clearInterval(clueTimer);return;}active.seconds--;if(active.seconds<=0){clearInterval(clueTimer);active.phase='closed';renderClue();}else if($('#seconds'))$('#seconds').textContent=active.seconds;},1000);}
 function buzz(i){if(!active||active.phase!=='open'||!gameState.players[i]||active.attempted.includes(i))return;clearInterval(clueTimer);active.winner=i;active.phase='locked';renderClue();}
 function judge(correct){const a=active;if(!a||a.phase!=='locked')return;const p=gameState.players[a.winner];p.score+=correct?a.value:-a.value;a.attempted.push(a.winner);a.judged=true;if(correct){a.revealed=true;a.phase='finished';renderClue();}else if(a.attempted.length===gameState.players.length||a.revealed){a.phase='finished';a.revealed=true;renderClue();}else arm();}
+function revealClue(){if(active){active.revealed=true;clearInterval(clueTimer);if(active.phase==='open'||active.phase==='waiting')active.phase='closed';renderClue();}}
+function stopBuzz(){if(active){clearInterval(clueTimer);active.phase='closed';renderClue();}}
 function closeClue(mark=false){clearInterval(clueTimer);if(active&&(mark||active.judged||active.revealed))gameState.used.add(active.key);active=null;modal.close();renderPlay();}
 function nextRound(){if(roundStats().remaining)return;if(gameState.round+1<gameState.game.rounds.length){gameState.round++;renderPlay();return;}const f=gameState.game.final;if(f.enabled&&f.question.trim()&&f.answer.trim()&&!gameState.finalDone){showFinal();return;}results();}
 function showFinal(){const f=gameState.game.final;modal.innerHTML='<div class="dialog-head"><div><div class="eyebrow">Final challenge</div><h2>'+esc(f.category||'Final challenge')+' · 500 points</h2></div></div><div class="clue-body"><h2>'+esc(f.question)+'</h2></div><div class="dialog-controls"><p>Everyone may answer. Have players write down their responses, then reveal the solution.</p><button class="secondary" data-action="final-reveal">Reveal solution</button><div id="final-answer" hidden><div class="answer">'+esc(f.answer)+'</div><p style="margin-top:12px">Select each player who answered correctly.</p>'+gameState.players.map((p,i)=>'<label class="check"><input type="checkbox" class="final-correct" value="'+i+'"> '+esc(p.name)+'</label>').join('')+'<button class="primary" data-action="final-score" style="margin-top:12px">Finish & view results</button></div></div>';modal.showModal();}
@@ -84,8 +86,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-action]')
  case 'arm':arm();break;
  case 'buzz':buzz(Number(index));break;
  case 'judge':judge(correct==='1');break;
- case 'reveal':if(active){active.revealed=true;clearInterval(clueTimer);if(active.phase==='open'||active.phase==='waiting')active.phase='closed';renderClue();}break;
- case 'stop-buzz':if(active){clearInterval(clueTimer);active.phase='closed';renderClue();}break;
+ case 'reveal':revealClue();break;
+ case 'stop-buzz':stopBuzz();break;
  case 'complete-clue':closeClue(true);break;
  case 'cancel-clue':closeClue(false);break;
  case 'adjust':gameState.players[Number(index)].score+=Number(value);renderPlay();break;
