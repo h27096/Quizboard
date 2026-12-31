@@ -44,3 +44,9 @@ Ten unofficial ready-to-play Disney trivia sets, each with six categories, 30 or
 ## v0.5 — Expanded Disney collection
 
 The library now contains 20 Disney sets (600 board clues and 20 final challenges). Everything Disney is the single mixed-topic set; nine additional specialist sets cover princesses, Frozen, Star Wars, Marvel, Disney Channel, live-action films, attractions, Disney history, and music trivia. Music clues reference titles and creators only, with no lyrics or playback.
+
+## v0.6 — Phone final answers
+
+Run `supabase-final-answers.sql` once in Supabase SQL Editor **after** the original `supabase.sql`. The migration preserves existing room tables and adds private response storage and three token-validated RPC functions.
+
+In a phone room, opening the final challenge changes each phone into a text submission form. Players can submit one answer. Before the reveal the host sees only submission indicators; **Reveal solution & grade** atomically closes submission and returns the private responses to the host. Manually mark each response correct (+500) or incorrect (0), then finish. The audience display never receives the responses or solution. Local no-phone games keep the existing paper-answer flow.
