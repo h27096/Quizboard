@@ -17,3 +17,15 @@ QuizBoard v0.1 uses local storage. Wireless phone buzzers and cloud storage are 
 ## GitHub Pages
 
 In repository Settings → Pages, choose Deploy from a branch, select `main` and `/ (root)`, then Save.
+
+## v0.2 — Phone buzzers
+
+1. Open the project's Supabase dashboard, choose SQL Editor → New query.
+2. Copy the entire contents of `supabase.sql` and run it once.
+3. Refresh the deployed QuizBoard website. Select any game, click Play, and choose **Create phone room**.
+4. Players visit `buzzer.html` (or scan the lobby QR code), enter the six-digit code and a nickname, and join.
+5. Start the game from the lobby. The host enables buzzers on each clue. The first valid request received by the database wins. Keyboard requests use the same database lock.
+
+The public connection URL and publishable key are in `connection.js`. Host and player tokens are separate and private. The public Realtime table exposes anonymous room state only. Rooms expire after four hours. Use nicknames rather than personal information. A polling fallback is available if WebSockets cannot connect; latency and fairness vary by network. The prototype is for private group play, not large public events. Game creation and scores remain local.
+
+The phone system requires the SQL migration before it can work.
