@@ -40,3 +40,7 @@ The phone system requires the SQL migration before it can work.
 ## v0.4 — Disney collection
 
 Ten unofficial ready-to-play Disney trivia sets, each with six categories, 30 original clue-and-answer pairs and one final challenge. Templates support both local and phone-based play, the separate audience display, JSON export, and customization. Choose **Disney sets** from the homepage. Customizing saves a separate editable copy rather than changing the built-in set.
+
+## v0.5 — Expanded Disney collection
+
+The library now contains 20 Disney sets (600 board clues and 20 final challenges). Everything Disney is the single mixed-topic set; nine additional specialist sets cover princesses, Frozen, Star Wars, Marvel, Disney Channel, live-action films, attractions, Disney history, and music trivia. Music clues reference titles and creators only, with no lyrics or playback.
