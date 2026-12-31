@@ -23,5 +23,5 @@ function render(){
 }
 async function submitBuzz(){if(!playable()||sending)return;sending=true;const epoch=current.epoch;render();try{const next=await QB.rpc('buzz',{p_id:session.id,p_token:session.token,p_epoch:epoch,p_slot:session.slot});if(session)watch.accept(next);}catch(e){status=e.message;}finally{sending=false;render();}}
 function startWatch(){render();watch=QB.watch(session.id,s=>{current=s;render();},s=>{if(status!==s){status=s;render();}});}
-try{const saved=JSON.parse(sessionStorage.getItem('quizboard.buzzer')||'null');if(saved&&saved.code===codeFromLink&&saved.session?.token)session=saved.session;}catch{}
+try{const saved=JSON.parse(sessionStorage.getItem('quizboard.buzzer')||'null');if(saved&&(!codeFromLink||saved.code===codeFromLink)&&saved.session?.token)session=saved.session;}catch{}
 if(session)startWatch();else joinScreen();
