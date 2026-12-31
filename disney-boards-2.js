@@ -9,7 +9,7 @@ DISNEY_SETS.push(
  ["Characters",["This dog is Mickey Mouse's pet.","Pluto"],["This villain transforms into a dragon in Sleeping Beauty.","Maleficent"],["This character seeks to become the greatest racer in Cars.","Lightning McQueen"],["This heroine saves her father's place in the Chinese army.","Mulan"],["The human boy raised by wolves in The Jungle Book.","Mowgli"]],
  ["Disney on screen",["The pirate captain played by Johnny Depp.","Jack Sparrow"],["The magical nanny who arrives at the Banks household.","Mary Poppins"],["The superhero scientist who pilots the original Iron Man suit.","Tony Stark"],["The Jedi master who trains Luke on Dagobah.","Yoda"],["The teenager who lives a double life as a pop star on Disney Channel.","Hannah Montana"]],
  ["Disney history",["The first name of the founder Walt Disney's brother.","Roy"],["The year the Disney company began, a century before 2023.","1923"],["The first Disneyland's home state.","California"],["The studio responsible for the animated film Coco.","Pixar"],["The creative professionals who design Disney themed experiences are known by this title.","Imagineers"]]
- ],final:["Disney milestones","The first major Disney animated feature, which premiered in 1937 and featured a jealous queen.","Snow White and the Seven Dwarfs"]
+ ],final:["Disney milestones","The first major Disney animated feature which premiered in 1937.","Snow White and the Seven Dwarfs"]
 },{
  id:"disney-princesses",title:"Disney • Princesses & Their Worlds",theme:"Princess stories",
  categories:[
