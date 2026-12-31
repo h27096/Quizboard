@@ -11,17 +11,19 @@
 <script src="connection.js" defer></script>
 <script src="app.js" defer></script>
 <script src="online.js" defer></script>
+<script src="audience.js" defer></script>
 </head>
 <body>
 <header class="topbar">
 <button class="brand" data-action="home" aria-label="QuizBoard home"><span class="logo-mark"><i></i><i></i><i></i><i></i></span><span>Quiz<span>Board</span></span></button>
 <nav><a class="nav-btn join-link" href="buzzer.html">Join game</a><button class="nav-btn" data-action="home">My games</button><button class="nav-btn" data-action="new">Create game</button></nav>
+<button class="nav-btn audience-toggle" id="audience-toggle" data-action="audience" aria-pressed="false">Audience display</button>
 <button id="fullscreen" class="icon-btn" data-action="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen">⛶</button>
 </header>
 <main id="app" tabindex="-1"></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="modal"></dialog>
 <input type="file" accept=".json,application/json" id="import-file" hidden>
-<footer><span>QuizBoard</span><span>v0.2 · Local & phone play</span></footer>
+<footer><span>QuizBoard</span><span>v0.3 · Dual-screen play</span></footer>
 </body>
 </html>
