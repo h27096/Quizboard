@@ -29,3 +29,10 @@ In repository Settings → Pages, choose Deploy from a branch, select `main` and
 The public connection URL and publishable key are in `connection.js`. Host and player tokens are separate and private. The public Realtime table exposes anonymous room state only. Rooms expire after four hours. Use nicknames rather than personal information. A polling fallback is available if WebSockets cannot connect; latency and fairness vary by network. The prototype is for private group play, not large public events. Game creation and scores remain local.
 
 The phone system requires the SQL migration before it can work.
+
+## v0.3 — Dual-screen audience display
+
+- Click **Audience display** in the host's top navigation. Allow the pop-up if your browser blocks it.
+- Configure the Mac's external monitor or AirPlay TV as an extended display (not a mirrored desktop) and drag the QuizBoard audience window onto it. Fullscreen the audience window with its ⛶ button or F.
+- Leave the original QuizBoard window on the MacBook as the host console. The audience sees the board, current clue, buzzer winner, player scores, join room, and results, but never the answer or host controls.
+- The host-only answer appears as soon as a clue opens when the audience window is open. Host and audience windows synchronize directly in the same browser, so no additional Supabase SQL is required.
