@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b35">
+<title>QuizBoard — Make it a game.</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+<button class="brand" data-action="home" aria-label="QuizBoard home"><span class="logo-mark"><i></i><i></i><i></i><i></i></span><span>Quiz<span>Board</span></span></button>
+<nav><button class="nav-btn" data-action="home">My games</button><button class="nav-btn" data-action="new">Create game</button></nav>
+<button id="fullscreen" class="icon-btn" data-action="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen">⛶</button>
+</header>
+<main id="app" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="modal"></dialog>
+<input type="file" accept=".json,application/json" id="import-file" hidden>
+<footer><span>QuizBoard</span><span>v0.1 · Local play</span></footer>
+</body>
+</html>
