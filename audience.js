@@ -10,7 +10,7 @@ function audienceSnapshot(){
   const {game,players,round}=gameState;
   const board={title:game.title,round:round+1,roundCount:game.rounds.length,players:players.map(p=>({name:p.name,score:p.score})),categories:game.rounds[round].categories.map((cat,c)=>({name:cat.name||'Category',tiles:cat.clues.map((cl,r)=>({value:(r+1)*100*(round+1),used:gameState.used.has(clueKey(c,r)),available:ready(cl)}))}))};
   if(screen==='results')return {view:'results',title:board.title,players:board.players.sort((a,b)=>b.score-a.score)};
-  if(audienceFinal&&modal.open)return {view:'clue',...board,category:game.final.category||'Final challenge',question:game.final.question,value:500,phase:'final',finalMode:room?'phone':'paper',finalLocked:typeof remoteFinal!=='undefined'&&remoteFinal?.phase==='grading',winner:null};
+  if(audienceFinal&&modal.open){const wagering=room?!['collecting','locking','grading'].includes(remoteFinal?.phase):!gameState.localWagers;return {view:'clue',...board,category:game.final.category||'Final challenge',question:wagering?'Choose your game-point amount':game.final.question,phase:'final',finalWagering:wagering,finalMode:room?'phone':'paper',finalLocked:typeof remoteFinal!=='undefined'&&remoteFinal?.phase==='grading',winner:null};}
   if(active&&modal.open)return {view:'clue',...board,category:active.category,question:active.question,value:active.value,bonus:active.bonus,phase:active.phase,seconds:active.seconds,winner:active.winner===null?null:players[active.winner]?.name};
   return {view:'board',...board};
  }
@@ -48,7 +48,7 @@ renderClue=function(){
 };
 showFinal=function(){
  audienceFinal=true;baseShowFinal();
- if(audienceIsOpen()&&!room){const wrap=modal.querySelector('.dialog-controls');if(wrap)wrap.insertAdjacentHTML('afterbegin','<div class="answer host-answer"><span class="eyebrow">Host only · hidden from display</span><strong>Answer:</strong> '+esc(gameState.game.final.answer)+'</div>');}
+ 
  publishAudience(true);
 };
 navigate=function(next){audienceFinal=false;baseNavigate(next);publishAudience(true);};
