@@ -1,7 +1,7 @@
 'use strict';
 // Integrate a remote room into the existing local host workflow.
 let room=null, roomCreating=false, roomStarting=false, actionQueue=Promise.resolve();
-const original={setup,canLeave,navigate,arm,buzz,closeClue,stopBuzz,revealClue,judge,renderPlay};
+const original={setup,canLeave,navigate,openClue,arm,buzz,closeClue,stopBuzz,revealClue,judge,renderPlay};
 const phoneLink=code=>new URL('buzzer.html?room='+encodeURIComponent(code),location.href).href;
 function hostAction(action,target=room){
  if(!target)return Promise.resolve(null);
@@ -50,13 +50,21 @@ async function startOnline(){
  }catch(e){toast(e.message);}finally{roomStarting=false;renderRoster();}
 }
 renderPlay=function(){original.renderPlay();if(room&&screen==='play'){const h=app.querySelector('.play-head .actions');h?.insertAdjacentHTML('afterbegin','<span id="room-connection" class="tag">Room '+esc(room.code)+' · '+esc(room.status)+'</span>');}};
+openClue=function(c,r){
+ original.openClue(c,r);if(!room||!active)return;
+ const a=active;a.phase='preparing';renderClue();
+ hostAction('prepare').then(s=>{if(active!==a)return;a.epoch=s.epoch;a.phase='waiting';applyRemoteState(room.state?.epoch===s.epoch?room.state:s);}).catch(e=>{if(active===a){a.phase='closed';renderClue();toast('Could not prepare buzzers: '+e.message+'. Run the v0.7 SQL migration.');}});
+};
 function applyRemoteState(state){
- if(!active||!room||!['arming','open','locked','stopping'].includes(active.phase))return;
+ if(!active||!room||active.epoch!==state.epoch||!['waiting','arming','open','locked','stopping'].includes(active.phase))return;
+ const before=active.phase,oldEarly=active.early.length;active.early=(state.early||[]).map(slot=>gameState.players.findIndex(p=>p.slot===slot)).filter(i=>i>=0);
+ if(state.phase==='waiting'){if(before==='waiting'||before==='arming'){if(before==='waiting')renderClue();}return;}
  if(state.phase==='open'){
-  active.phase='open';active.winner=null;clearInterval(clueTimer);
-  const localDeadline=performance.now()+20000;
-  const tick=()=>{if(!active||active.phase!=='open'){clearInterval(clueTimer);return;}active.seconds=Math.max(0,Math.ceil((localDeadline-performance.now())/1000));const seconds=$('#seconds');if(seconds)seconds.textContent=active.seconds;if(active.seconds===0){clearInterval(clueTimer);stopBuzz();}};
-  active.seconds=Math.max(0,Math.ceil((localDeadline-performance.now())/1000));renderClue();clueTimer=setInterval(tick,200);tick();
+  active.phase='open';active.winner=null;
+  if(before==='open'){if(oldEarly!==active.early.length)renderClue();return;}
+  clearInterval(clueTimer);const deadline=state.deadline?Date.parse(state.deadline):Date.now()+20000;
+  const tick=()=>{if(!active||active.phase!=='open'){clearInterval(clueTimer);return;}active.seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));const seconds=$('#seconds');if(seconds)seconds.textContent=active.seconds;if(active.seconds===0){clearInterval(clueTimer);stopBuzz();}};
+  active.seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));renderClue();clueTimer=setInterval(tick,200);tick();
  }else if(state.phase==='locked'){
   const index=gameState.players.findIndex(p=>p.slot===state.winner);if(index<0)return;clearInterval(clueTimer);active.phase='locked';active.winner=index;renderClue();
  }else if(state.phase==='closed'&&active.phase!=='arming'){
@@ -64,14 +72,14 @@ function applyRemoteState(state){
  }
 }
 arm=function(){
- if(!room){original.arm();return;}if(!active||active.phase==='arming')return;
+ if(!room){original.arm();return;}if(!active||!['waiting','locked'].includes(active.phase))return;
  const a=active;const action=a.attempted.length?'retry':'open';clearInterval(clueTimer);a.phase='arming';a.winner=null;renderClue();
  hostAction(action).then(s=>{if(active===a&&a.phase==='arming')applyRemoteState(s);}).catch(e=>{if(active===a){a.phase='waiting';renderClue();toast(e.message);}});
 };
 buzz=function(i){
- if(!room){original.buzz(i);return;}if(!active||active.phase!=='open'||active.attempted.includes(i)||!gameState.players[i])return;
- const target=room;const a=active;
- QB.rpc('buzz',{p_id:target.id,p_token:target.host_token,p_epoch:target.state?.epoch,p_slot:gameState.players[i].slot}).then(s=>{if(room===target&&active===a)target.watch.accept(s);}).catch(e=>toast(e.message));
+ if(!room){original.buzz(i);return;}if(!active||!['waiting','open'].includes(active.phase)||active.attempted.includes(i)||active.early.includes(i)||!gameState.players[i])return;
+ const target=room,a=active;
+ QB.rpc('buzz_v2',{p_id:target.id,p_token:target.host_token,p_epoch:a.epoch,p_slot:gameState.players[i].slot,p_early:a.phase==='waiting'}).then(s=>{if(room===target&&active===a)target.watch.accept(s);}).catch(e=>toast(e.message));
 };
 stopBuzz=function(){
  if(!room){original.stopBuzz();return;}if(!active||active.phase!=='open')return;
@@ -80,7 +88,7 @@ stopBuzz=function(){
 };
 revealClue=function(){
  if(!room){original.revealClue();return;}if(!active)return;active.revealed=true;
- if(active.phase==='open'){stopBuzz();}else{if(active.phase==='waiting')active.phase='closed';renderClue();}
+ if(active.phase==='open'){stopBuzz();}else{if(active.phase==='waiting'){active.phase='closed';hostAction('stop').catch(e=>toast(e.message));}renderClue();}
 };
 closeClue=function(mark=false){if(room)hostAction('close').catch(e=>toast(e.message));original.closeClue(mark);};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-action]');if(!el)return;switch(el.dataset.action){case 'create-room':createRoom(el);break;case 'start-online':startOnline();break;case 'copy-room':if(room)navigator.clipboard?.writeText(phoneLink(room.code)).then(()=>toast('Invite link copied')).catch(()=>toast('Copy the link shown in the lobby.'));break;}});
