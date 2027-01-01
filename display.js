@@ -23,10 +23,10 @@ function show(state){
   if(state.phase==='open')status='<span class="display-status open">BUZZERS OPEN · '+number(state.seconds)+'s</span>';
   else if(state.phase==='locked')status='<span class="display-status winner">'+safe(state.winner)+' buzzed first!</span>';
   else if(state.phase==='finished')status='<span class="display-status">Clue complete</span>';
-  else if(state.phase==='final')status='<span class="display-status">'+(state.finalMode==='phone'?(state.finalLocked?'Answers locked · Host grading':'Type your answer on your phone'):'Write your answer')+'</span>'; 
+  else if(state.phase==='final')status='<span class="display-status">'+(state.finalWagering?'Lock your game-point amount before the clue is revealed':state.finalMode==='phone'?(state.finalLocked?'Answers locked · Host grading':'Type your answer on your phone'):'Write your answer')+'</span>'; 
   else if(state.phase==='closed')status='<span class="display-status">Buzzers closed</span>';
   else status='<span class="display-status">Get ready</span>';
-  root.innerHTML=header+'<div class="audience-clue"><div class="eyebrow">'+safe(state.category)+' · '+number(state.value)+' points'+(state.bonus?' · Bonus':'')+'</div><h2>'+safe(state.question)+'</h2>'+status+'</div>'+scores(state.players,state.winner);return;
+  root.innerHTML=header+'<div class="audience-clue"><div class="eyebrow">'+safe(state.category)+(state.phase==='final'?' · Final challenge':' · '+number(state.value)+' points')+(state.bonus?' · Bonus':'')+'</div><h2>'+safe(state.question)+'</h2>'+status+'</div>'+scores(state.players,state.winner);return;
  }
 }
 window.addEventListener('message',e=>{
